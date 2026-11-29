@@ -1,0 +1,16 @@
+name: check PR source
+on:
+  pull_request:
+    branches:
+      - main
+jobs:
+  check-source-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check PR source
+        run: |
+          if [ "${{ github.head_ref }}" != "develop" ]; then
+            echo "Pull requests to the main branch are only allowed from the develop branch. source: ${{ github.head_ref }}"
+            exit 1
+          fi
+          echo "OK"
