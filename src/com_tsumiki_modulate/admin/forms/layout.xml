@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <field name="user_id" type="hidden"/>
+    <field name="group_key" type="hidden"/>
+    <field name="ordring" type="hidden"/>
+    <field name="disabled" type="hidden"/>
+</form>

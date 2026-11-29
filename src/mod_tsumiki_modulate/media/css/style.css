@@ -1,0 +1,120 @@
+:root {
+  --tsumiki-modulate-button-border-color: var(--body-bg, #ffffff);
+  --tsumiki-modulate-state-z-index: 8;
+  --tsumiki-modulate-button-z-index: 9;
+}
+
+[data-tsumiki-modulate] > * {
+  pointer-events: none;
+}
+body:has(#tsumiki-modulate-visiblity.off) [data-tsumiki-modulate].state-disable {
+  display: none;
+}
+[data-tsumiki-modulate].state-disable > * {
+  transition: opacity 0.5s ease;
+  opacity: 0.4;
+}
+[data-tsumiki-modulate].state-visible > * {
+  transition: opacity 0.5s ease;
+  opacity: 1;
+}
+[data-tsumiki-modulate].allow-ordering::before {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  content: "\f0b2";
+  font-size: 24px;
+  position: absolute;
+  top: -15px;
+  left: -10px;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.tsumiki-modulate-container .btn.btn-link.jmodedit {
+  display: none;
+}
+.tsumiki-modulate-container .btn.btn-link.jmodedit + .tooltip {
+  display: none;
+}
+
+.tsumiki-modulate-buttons.absolute-style {
+  margin-left: auto;
+  position: relative;
+  flex-shrink: 1;
+  flex: 0;
+}
+.tsumiki-modulate-buttons.absolute-style.fixed .save-buttons, .tsumiki-modulate-buttons.absolute-style.all-edit .edit-button, .tsumiki-modulate-buttons.absolute-style.all-edit .add-button {
+  position: fixed;
+  bottom: 20px !important;
+  right: 20px !important;
+}
+.tsumiki-modulate-buttons.absolute-style .save-buttons, .tsumiki-modulate-buttons.absolute-style .edit-button, .tsumiki-modulate-buttons.absolute-style .add-button {
+  padding: 5px;
+  border-radius: 50%;
+  position: absolute;
+  z-index: var(--tsumiki-modulate-button-z-index);
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  flex-wrap: nowrap;
+  right: -10px;
+}
+.tsumiki-modulate-buttons.absolute-style .save-buttons .btn, .tsumiki-modulate-buttons.absolute-style .edit-button .btn, .tsumiki-modulate-buttons.absolute-style .add-button .btn {
+  border: 2px solid var(--tsumiki-modulate-button-border-color);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.tsumiki-modulate-buttons.absolute-style .save-buttons .btn::before, .tsumiki-modulate-buttons.absolute-style .save-buttons .btn > .fa::before, .tsumiki-modulate-buttons.absolute-style .save-buttons .btn > .far::before, .tsumiki-modulate-buttons.absolute-style .save-buttons .btn > .fas::before, .tsumiki-modulate-buttons.absolute-style .save-buttons .btn > [class^=icon-]::before, .tsumiki-modulate-buttons.absolute-style .edit-button .btn::before, .tsumiki-modulate-buttons.absolute-style .edit-button .btn > .fa::before, .tsumiki-modulate-buttons.absolute-style .edit-button .btn > .far::before, .tsumiki-modulate-buttons.absolute-style .edit-button .btn > .fas::before, .tsumiki-modulate-buttons.absolute-style .edit-button .btn > [class^=icon-]::before, .tsumiki-modulate-buttons.absolute-style .add-button .btn::before, .tsumiki-modulate-buttons.absolute-style .add-button .btn > .fa::before, .tsumiki-modulate-buttons.absolute-style .add-button .btn > .far::before, .tsumiki-modulate-buttons.absolute-style .add-button .btn > .fas::before, .tsumiki-modulate-buttons.absolute-style .add-button .btn > [class^=icon-]::before {
+  font-size: 24px;
+  margin: 0;
+}
+.tsumiki-modulate-buttons.absolute-style.has-modules .edit-button {
+  bottom: -20px;
+}
+.tsumiki-modulate-container:not(:has(#tsumiki-modulate-visiblity.off)) .tsumiki-modulate-buttons.absolute-style.has-modules .save-buttons, .tsumiki-modulate-container:has(.state-visible):has(#tsumiki-modulate-visiblity.off) .tsumiki-modulate-buttons.absolute-style.has-modules .save-buttons {
+  bottom: -20px;
+}
+.tsumiki-modulate-buttons.absolute-style .edit-button, .tsumiki-modulate-buttons.absolute-style .add-button {
+  opacity: 0.4;
+  transition: opacity 0.5s ease;
+}
+.tsumiki-modulate-buttons.absolute-style .edit-button:hover, .tsumiki-modulate-buttons.absolute-style .add-button:hover {
+  opacity: 1;
+}
+.tsumiki-modulate-buttons.absolute-style .save-buttons {
+  gap: 7px;
+}
+
+#tsumiki-modulate-visiblity.off > i::before {
+  content: "\f06e";
+}
+
+.tsumiki-modulate-state {
+  pointer-events: initial !important;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: var(--tsumiki-modulate-state-z-index);
+  width: 100%;
+  display: flex;
+  opacity: 1 !important;
+  justify-content: flex-end;
+  padding: 5px;
+}
+.tsumiki-modulate-state .controls {
+  background: red !important;
+  width: 58px !important;
+}
+.tsumiki-modulate-state fieldset {
+  margin: 0 !important;
+}
+.tsumiki-modulate-state .switcher {
+  width: auto !important;
+}
+.tsumiki-modulate-state .switcher label {
+  display: none;
+}

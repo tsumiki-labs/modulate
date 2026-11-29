@@ -1,0 +1,141 @@
+:root {
+  --tsumiki-modulate-button-border-color: var(--body-bg, #ffffff);
+  --tsumiki-modulate-state-z-index: 8;
+  --tsumiki-modulate-button-z-index: 9;
+}
+
+[data-tsumiki-modulate] {
+  > * {
+    pointer-events: none;
+  }
+  &.state-disable {
+    body:has(#tsumiki-modulate-visiblity.off) & {
+      display: none;
+    }
+    > * {
+      transition: opacity 0.5s ease;
+      opacity: 0.4;
+    }
+  }
+  &.state-visible {
+    > * {
+      transition: opacity 0.5s ease;
+      opacity: 1;
+    }
+  }
+  &.allow-ordering {
+    &::before {
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      content: "\f0b2";
+      font-size: 24px;
+      position: absolute;
+      top: -15px;
+      left: -10px;
+      border-radius: 50%;
+      opacity: 0.8;
+    }
+  }
+}
+
+.tsumiki-modulate-container {
+  .btn.btn-link.jmodedit {
+    display: none;
+    + .tooltip {
+      display: none;
+    }
+  }
+}
+
+.tsumiki-modulate-buttons.absolute-style {
+  margin-left: auto;
+  position: relative;
+  flex-shrink: 1;
+  flex: 0;
+  &.fixed .save-buttons, &.all-edit .edit-button, &.all-edit .add-button {
+      position: fixed;
+      bottom: 20px !important;
+      right: 20px !important;
+  }
+
+  .save-buttons, .edit-button, .add-button {
+    padding: 5px;
+    border-radius: 50%;
+    position: absolute;
+
+    z-index: var(--tsumiki-modulate-button-z-index);
+    display: flex;
+    justify-content: center;
+    width: max-content;
+    flex-wrap: nowrap;
+    right: -10px;
+    .btn {
+      border: 2px solid var(--tsumiki-modulate-button-border-color);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      &::before, & > .fa::before, & > .far::before, & > .fas::before, & > [class^=icon-]::before {
+        font-size: 24px;
+        margin: 0;
+      }
+    }
+  }
+  &.has-modules {
+    .edit-button {
+      bottom: -20px;
+    }
+    .save-buttons {
+      .tsumiki-modulate-container:not(:has(#tsumiki-modulate-visiblity.off)) &,
+      .tsumiki-modulate-container:has(.state-visible):has(#tsumiki-modulate-visiblity.off) & {
+        bottom: -20px;
+      }
+    }
+  }
+  .edit-button, .add-button {
+    opacity: .4;
+    transition: opacity 0.5s ease;
+    &:hover {
+      opacity: 1;
+
+    }
+  }
+  .save-buttons {
+    gap: 7px;
+  }
+}
+
+#tsumiki-modulate-visiblity.off > i {
+  &::before {
+    content: "\f06e";
+  }
+}
+
+.tsumiki-modulate-state {
+  pointer-events: initial !important;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: var(--tsumiki-modulate-state-z-index);
+  width: 100%;
+  display: flex;
+  opacity: 1 !important;
+  justify-content: flex-end;
+  .controls {
+    background: red !important;
+    width: 58px !important;
+  }
+  fieldset {
+    margin: 0 !important;
+  }
+  .switcher {
+    width: auto !important;
+    label {
+      display: none;
+    }
+  }
+  padding: 5px;
+}
+

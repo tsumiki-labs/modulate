@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "strict": true,
+    "outDir": "./media/js",
+    "rootDir": "./media_source/ts",
+    "sourceMap": false
+  },
+  "include": [
+    "media_source/ts/**/*.ts"
+  ]
+}

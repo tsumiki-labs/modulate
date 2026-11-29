@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="pkg_tsumiki_modulate" default="build">
+    <property file="${project.basedir}/../../build.properties"/>
+    <property name="build.zipPath" value="${project.basedir}/../../dist"/>
+    <xmlproperty file="${project.basedir}/${phing.project.name}.xml" collapseAttributes="false" required="true" />
+    <property name="extensionZip" value="${build.zipPath}/${phing.project.name}.v${extension.version}.zip" override="true" />
+    <target name="build">
+        <phing phingfile="${project.basedir}/../com_tsumiki_modulate/build.xml" target="build" inheritAll="false"/>
+        <phing phingfile="${project.basedir}/../mod_tsumiki_modulate/build.xml" target="build" inheritAll="false"/>
+        <phing phingfile="${project.basedir}/../plg_system_tsumiki_modulate/build.xml" target="build" inheritAll="false"/>
+        <mkdir dir="${build.zipPath}"/>
+        <echo message="Rebuilding extension zip file..."/>
+        <delete file="${extensionZip}" quiet="true"/>
+        <zip destfile="${extensionZip}">
+            <fileset dir="${project.basedir}/../../" errorOnMissingDir="false">
+                <include name="CHANGELOG.md"/>
+                <include name="README.md"/>
+                <include name="README-ja.md"/>
+                <include name="LICENSE"/>
+            </fileset>
+            <fileset dir="${project.basedir}" errorOnMissingDir="true">
+                <include name="**"/>
+                <exclude name="build.xml"/>
+            </fileset>
+            <fileset dir="${build.zipPath}" errorOnMissingDir="true">
+                <include name="com_tsumiki_modulate.zip"/>
+                <include name="mod_tsumiki_modulate.zip"/>
+                <include name="plg_system_tsumiki_modulate.zip"/>
+            </fileset>
+        </zip>
+        <php expression="hash_file('sha256', '${extensionZip}')" returnProperty="hash.sha256"/>
+        <php expression="hash_file('sha384', '${extensionZip}')" returnProperty="hash.sha384"/>
+        <php expression="hash_file('sha512', '${extensionZip}')" returnProperty="hash.sha512"/>
+        <echo msg="&lt;sha256&gt;${hash.sha256}&lt;/sha256&gt;&#10;&lt;sha384&gt;${hash.sha384}&lt;/sha384&gt;&#10;&lt;sha512&gt;${hash.sha512}&lt;/sha512&gt;" file="${extensionZip}.hash"/>
+    </target>
+    <target name="install" depends="build">
+        <exec executable="php" passthru="true">
+            <arg file="${build.cliPath}"/>
+            <arg line="extension:install --path ${extensionZip}"/>
+        </exec>
+    </target>
+</project>

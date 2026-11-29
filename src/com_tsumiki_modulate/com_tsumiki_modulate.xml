@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" version="5.4" method="upgrade">
+    <name>com_tsumiki_modulate</name>
+    <creationDate>2026-11</creationDate>
+    <author>Tsumiki. labs</author>
+    <license>GNU General Public License version 2 or later</license>
+    <version>1.0.0</version>
+    <copyright>(C)2026 Tsumiki. labs</copyright>
+    <authorUrl>https://github.com/tsumiki-labs/</authorUrl>
+    <authorEmail>info@tsumiki-labs.ready.jp</authorEmail>
+    <description>COM_TSUMIKI_MODULATE_XML_DESCRIPTION</description>
+    <namespace path="src">Tsumiki\Component\Modulate</namespace>
+    <administration>
+        <files folder="admin">
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+        </files>
+        <languages folder="language/admin">
+            <language tag="en-GB">en-GB/com_tsumiki_modulate.ini</language>
+            <language tag="en-GB">en-GB/com_tsumiki_modulate.sys.ini</language>
+            <language tag="ja-JP">ja-JP/com_tsumiki_modulate.ini</language>
+            <language tag="ja-JP">ja-JP/com_tsumiki_modulate.sys.ini</language>
+        </languages>
+    </administration>
+    <files folder="site">
+        <folder>src</folder>
+    </files>
+    <install>
+        <sql>
+            <file charset="utf8" driver="mysql">sql/install.mysql.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file charset="utf8" driver="mysql">sql/uninstall.mysql.sql</file>
+        </sql>
+    </uninstall>
+</extension>

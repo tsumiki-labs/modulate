@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fields name="params">
+        <fieldset name="tsumiki_module" label="PLG_SYSTEM_TSUMIKI_MODULATE">
+            <field name="allow_state" type="radio" default="1" class="btn-group"
+                   layout="joomla.form.field.radio.switcher"
+                   label="PLG_SYSTEM_TSUMIKI_MODULATE_ALLOW_STATE"
+            >
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+            <field name="allow_ordering" type="radio" default="1" class="btn-group"
+                   layout="joomla.form.field.radio.switcher"
+                   label="PLG_SYSTEM_TSUMIKI_MODULATE_ALLOW_ORDERING"
+            >
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+        </fieldset>
+    </fields>
+</form>
+

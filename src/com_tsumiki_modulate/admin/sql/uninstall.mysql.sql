@@ -1,0 +1,1 @@
+DROP TABLE #__tsumiki_modulate_layouts;

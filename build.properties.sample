@@ -1,0 +1,2 @@
+build.zipPath=${project.basedir}/../dist
+build.cliPath=/var/www/html/joomla/cli/joomla.php

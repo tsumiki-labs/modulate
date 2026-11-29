@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="com_tsumiki_modulate" default="build">
+    <property file="${project.basedir}/../../build.properties"/>
+    <property name="build.zipPath" value="${project.basedir}/../../dist"/>
+    <property name="extensionZip" value="${build.zipPath}/${phing.project.name}.zip" override="true"/>
+    <target name="build">
+        <echo message="PHP lint processing..."/>
+        <phplint haltonfailure="true">
+            <fileset dir="${project.basedir}" errorOnMissingDir="true">
+                <include name="**/*.php"/>
+            </fileset>
+        </phplint>
+        <echo message="Rebuilding extension zip file..."/>
+        <mkdir dir="${build.zipPath}"/>
+        <delete file="${extensionZip}" quiet="true"/>
+        <zip destfile="${extensionZip}">
+            <fileset dir="${project.basedir}/../../" errorOnMissingDir="false">
+                <include name="LICENSE"/>
+            </fileset>
+            <fileset dir="${project.basedir}" errorOnMissingDir="false">
+                <include name="**"/>
+                <exclude name=".**"/>
+                <exclude name="build.xml"/>
+            </fileset>
+        </zip>
+    </target>
+    <target name="install" depends="build">
+        <exec executable="php" passthru="true">
+            <arg file="${build.cliPath}"/>
+            <arg line="extension:install --path ${extensionZip}"/>
+        </exec>
+    </target>
+</project>
