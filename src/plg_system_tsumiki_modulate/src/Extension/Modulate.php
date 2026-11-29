@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Module\AfterCleanModuleListEvent;
 use Joomla\CMS\Event\Module\AfterRenderModuleEvent;
 use Joomla\CMS\Event\User\AfterDeleteEvent as AfterDeleteUserEvent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
@@ -63,63 +64,6 @@ class Modulate extends CMSPlugin implements SubscriberInterface
         return [];
     }
 
-    protected function addSwitcher($fieldId, $value)
-    {
-        $data = [
-            'autocomplete' => '',
-            'autofocus' => '',
-            'class' => '',
-            'description' => '',
-            'disabled' => '',
-            'group' => '',
-            'hidden' => '',
-            'hint' => '',
-            'id' => $fieldId,
-            'label' => '',
-            'labelclass' => '',
-            'multiple' => '',
-            'name' => $fieldId,
-            'onchange' => '',
-            'onclick' => '',
-            'pattern' => '',
-            'validationtext' => '',
-            'readonly' => '',
-            'repeat' => '',
-            'required' => '',
-            'size' => '0',
-            'spellcheck' => '',
-            'validate' => '',
-            'value' => $value,
-            'dataAttribute' => '',
-            'dataAttributes' => [],
-            'parentclass' => '',
-            'options' => [
-                (object)[
-                    'value' => '0',
-                    'text' => '',
-                    'disable' => false,
-                    'class' => '',
-                    'selected' => false,
-                    'checked' => false,
-                    'onclick' => '',
-                    'onchange' => '',
-                ],
-                (object)[
-                    'value' => '1',
-                    'text' => '',
-                    'disable' => false,
-                    'class' => '',
-                    'selected' => false,
-                    'checked' => false,
-                    'onclick' => '',
-                    'onchange' => '',
-                ]
-            ]
-        ];
-
-        return '<div class="controls">' . LayoutHelper::render('joomla.form.field.radio.switcher', $data) . '</div>';
-    }
-
     protected function getLayoutsModel()
     {
         if (!isset($this->layoutsModel)) {
@@ -163,22 +107,12 @@ class Modulate extends CMSPlugin implements SubscriberInterface
         $model = $this->getLayoutsModel();
         if (($module->module !== 'mod_tsumiki_modulate') && $model->getLayoutHandler($module->position)?->isEditing()) {
             $params = new Registry($module->params);
-            $buttons = [];
-            $ordringClass = $params->get('allow_ordering', LayoutModel::ORDERING_DEFAULT) ? 'allow-ordering' : 'disallow-ordering';
-            $stateContent = '';
-            $stateClass = '';
-            if ($params->get('allow_state', LayoutModel::STATE_DEFAULT)) {
-                $state = $params->get('apply_state');
-                $stateClass = ' state-' . ($state ? 'visible' : 'disable');
-                $stateContent .= '<div class="tsumiki-modulate-state">';
-                $stateContent .= $this->addSwitcher('tsumiki-modulate-state-' . $module->id, $state);
-                $stateContent .= ' </div> ';
-            }
-            $content = '<div class="' . $ordringClass . $stateClass . '" data-tsumiki-modulate="' . $module->id . '">';
-            $content .= $module->content;
-            $content .= $stateContent;
-            $content .= '</div> ';
-            $module->content = $content;;
+            $allowOrdering = $params->get('allow_ordering', LayoutModel::ORDERING_DEFAULT);
+            $allowState = $params->get('allow_state', LayoutModel::STATE_DEFAULT);
+            $state = $params->get('apply_state');
+            ob_start();
+            require ModuleHelper::getLayoutPath('mod_tsumiki_modulate', 'module');
+            $module->content = ob_get_clean();;
         }
     }
 
