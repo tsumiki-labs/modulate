@@ -1,47 +1,54 @@
 "use strict";
 document.addEventListener('DOMContentLoaded', function () {
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
     // initialize layout container
     const mirrorContainer = document.createElement('form');
     mirrorContainer.setAttribute('id', 'tsumiki-modulate-mirror');
     document.body.appendChild(mirrorContainer);
     initializeModules();
     inializeLayouts();
-    initalizeAjaxEditButtons();
-
     function initializeModules(modulesContainer = null) {
         const modules = (modulesContainer ?? document).querySelectorAll('[data-tsumiki-modulate]');
         modules.forEach(module => {
             module.parentElement.classList.add('tsumiki-modulate-container');
-            let moduleBody = module.children[0];
-            [...module.children].forEach((c) => {
-                if (window.getComputedStyle(moduleBody).display != 'none') {
-                    return;
-                }
-                moduleBody = c;
-            });
-            const stateUI = module.querySelector('.tsumiki-modulate-state');
-            if (stateUI) {
-                moduleBody.prepend(stateUI);
+            const moduleBody = [...module.children].find(
+            // ignore jmodedit
+            child => (!child.classList.contains('jmodedit')) && (child.getAttribute('role') !== 'tooltip'));
+            if (!moduleBody) {
+                return;
             }
+            moduleBody.querySelectorAll('*').forEach(el => {
+                el.setAttribute('tabindex', '-1');
+                el.setAttribute('disabled', 'disabled');
+            });
             moduleBody.setAttribute('data-tsumiki-modulate', module.getAttribute('data-tsumiki-modulate') ?? '');
             moduleBody.classList.add(...module.classList);
-            [...module.children].forEach((children) => {
-                module.before(children);
+            const prepends = [];
+            [...module.children].forEach((child) => {
+                if (child === moduleBody || !child.classList.contains('move-prepend')) {
+                    module.before(child);
+                }
+                else {
+                    prepends.push(child);
+                }
             });
+            if (prepends.length) {
+                moduleBody.prepend(...prepends);
+            }
             module.remove();
         });
     }
-
-    function initalizeAjaxEditButtons() {
-        const editButtons = document.querySelectorAll('.tsumiki-modulate-edit-button.mode-ajax');
-        editButtons.forEach(button => {
-            const moduleId = button.remove;
-        });
-    }
-
     function inializeLayouts(modulesContainer = null) {
         const containers = modulesContainer ? [modulesContainer] : document.querySelectorAll('.tsumiki-modulate-container');
         // initialize save button
+        const resetButton = document.querySelector('#tsumiki-modulate-reset');
+        resetButton.addEventListener('click', () => {
+            const form = saveButton.closest('form.save-buttons');
+            if (confirm(Joomla.Text._('MOD_TSUMIKI_MODULATE_RESET_CONFIRM'))) {
+                form.task.value = 'layout.reset';
+                form.submit();
+            }
+        });
         const saveButton = document.querySelector('#tsumiki-modulate-save');
         saveButton.addEventListener('click', () => {
             const form = saveButton.closest('form.save-buttons');
@@ -62,9 +69,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 });
             });
-            form.querySelector('[name="ordering"]').setAttribute('value', ordering.join(','));
-            form.querySelector('[name="visibled"]').setAttribute('value', visibled.join(','));
-            form.querySelector('[name="disabled"]').setAttribute('value', disabled.join(','));
+            form.task.value = 'layout.save';
+            form.ordering.value = ordering.join(',');
+            form.visible.value = visibled.join(',');
+            form.disable.value = disabled.join(',');
             form.submit();
         });
         // initialize toggle visiblity button
@@ -84,7 +92,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             // i know that dont need change classes, but it will be simple selector
                             module.classList.add('state-visible');
                             module.classList.remove('state-disable');
-                        } else {
+                        }
+                        else {
                             module.classList.add('state-disable');
                             module.classList.remove('state-visible');
                         }
@@ -99,8 +108,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 direction: direction,
                 mirrorContainer: mirrorContainer,
                 revertOnSpill: true,
-                moves: function (el) {
-                    return el.classList.contains('allow-ordering');
+                moves: function (el, source, handle) {
+                    return (!isTouchDevice && el.classList.contains('allow-ordering')) || handle.classList.contains('tsumiki-modulate-handle') || Boolean(handle.closest('.tsumiki-modulate-handle'));
                 },
                 accepts: function (el, target, source, sibling) {
                     if (source !== target)

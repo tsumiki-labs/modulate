@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.1] 2026-11-30
+
+### Added
+
+- Added clear settings button.
+
+### Changed
+
+- Improved drag-and-drop behavior on touch devices.
+- Fixed conflict with the frontend module edit button.
+- Fixed bug when deleting a module.
+
 ## [1.0.0] 2026-11-29
 
 Released
