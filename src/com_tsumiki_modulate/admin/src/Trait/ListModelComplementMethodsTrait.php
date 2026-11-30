@@ -59,7 +59,7 @@ trait ListModelComplementMethodsTrait
         foreach ($filters as $name) {
             $id = $this->getState($name, '');
             if (is_array($id)) {
-                $ids[] = implode(',', $ids);
+                $ids[] = implode(',', $id);
             } else {
                 $ids[] = $id;
             }
