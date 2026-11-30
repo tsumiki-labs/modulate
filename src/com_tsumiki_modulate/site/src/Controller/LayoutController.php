@@ -18,6 +18,31 @@ use Joomla\CMS\Uri\Uri;
 
 class LayoutController extends BaseController
 {
+    public function reset()
+    {
+        if (!Session::checkToken()) {
+            throw new \Exception(Text::_('JINVALID_TOKEN'), 403);
+        }
+        $userId = $this->app->getIdentity()->id;
+        if (!$userId) {
+            throw new \Exception(Text::_('JGLOBAL_AUTH_ACCESS_DENIED'), 403);
+        }
+        $input = $this->app->getInput()->post;
+        $handlerId = $input->getInt('handler_id', 0);
+        $menuId = $input->getInt('menu_id', 0);
+        $redirect = $input->getString('redirect');
+        /** @var $model \Tsumiki\Component\Modulate\Administrator\Model\LayoutModel */
+        $model = $this->getModel('Layout', 'Administrator', ['ignore_request' => true]);
+        $model->setCurrentUser($this->app->getIdentity());
+        $model->resetLayouts($handlerId, $menuId);
+        if (Uri::isInternal($redirect)) {
+            $this->setRedirect($redirect);
+        } else {
+            $this->setRedirect(Uri::base(true));
+        }
+        $this->redirect();
+    }
+
     public function save()
     {
         if (!Session::checkToken()) {
@@ -31,8 +56,8 @@ class LayoutController extends BaseController
         $handlerId = $input->getInt('handler_id', 0);
         $menuId = $input->getInt('menu_id', 0);
         $ordering = $input->getString('ordering', '');
-        $visibled = $input->getString('visibled', '');
-        $disabled = $input->getString('disabled', '');
+        $visibled = $input->getString('visible', '');
+        $disabled = $input->getString('disable', '');
         $redirect = $input->getString('redirect');
         $ordering = array_filter(explode(',', $ordering));
         $visibled = array_filter(explode(',', $visibled));

@@ -8,7 +8,7 @@
     <authorUrl>https://github.com/tsumiki-labs/</authorUrl>
     <authorEmail>info@tsumiki-labs.ready.jp</authorEmail>
     <license>GNU General Public License version 2 or later</license>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <blockChildUninstall>true</blockChildUninstall>
     <description>PKG_TSUMIKI_MODULATE_XML_DESCRIPTION</description>
     <files>
