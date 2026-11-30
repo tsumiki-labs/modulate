@@ -10,6 +10,7 @@
 
 - Improved drag-and-drop behavior on touch devices.
 - Fixed conflict with the frontend module edit button.
+- Fixed bug when deleting a module.
 
 ## [1.0.0] 2026-11-29
 

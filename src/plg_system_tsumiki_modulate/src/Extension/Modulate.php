@@ -153,7 +153,7 @@ class Modulate extends CMSPlugin implements SubscriberInterface
             ->bootComponent('com_tsumiki_modulate')
             ->getMVCFactory()
             ->createModel('Layout', 'Administrator', ['ignore_request' => true])
-            ->deleteByModule();
+            ->deleteByModule($module);
     }
 
     public function onUserAfterDelete(AfterDeleteUserEvent $event)

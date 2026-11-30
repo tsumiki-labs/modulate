@@ -420,27 +420,33 @@ class LayoutModel extends AdminModel implements CurrentUserInterface
             'subject' => $subject,
         ]));
         $db = $this->getDatabase();
-        $query = $db->createQuery()->delete('#__tsumiki_modulate_layouts')->where('group_key like :group_key');
+        $query = $db->createQuery()->delete('#__tsumiki_modulate_layouts')->where('group_key like :group_key ESCAPE ' . $db->quote('!'));
 
         // is last group positioned module?
         if ((new Registry($module->params))->get('store_group', self::GROUP_DEFAULT) == self::GROUP_POSITION) {
-            $modulesModel = Factory::getApplication()->bootComponent('com_modules')->getMVCFactory()->createModel('Modules', 'Administrator', ['ignore_request' => true]);
-            $modulesModel->setState('list.select', ['a.id', 'a.module', 'a.params']);
-            $modulesModel->setState('list.limit', 0);
-            $modulesModel->setState('list.start', 0);
-            $modulesModel->setState('filter.position', $module->position);
-            $canDeletePosition = true;
-            $items = $modulesModel->getItems();
-            foreach ($items as $item) {
-                if ((new Registry($item->params))->get('store_group', self::GROUP_DEFAULT) == self::GROUP_POSITION) {
-                    $canDeletePosition = false;
-                    break;
+            if ($module->position) {
+                $modulesModel = Factory::getApplication()->bootComponent('com_modules')->getMVCFactory()->createModel('Modules', 'Administrator', ['ignore_request' => true]);
+                $modulesModel->setState('list.select', ['a.id', 'a.module', 'a.params']);
+                $modulesModel->setState('list.limit', 0);
+                $modulesModel->setState('list.start', 0);
+                $modulesModel->setState('filter.position', $module->position);
+                $canDeletePosition = true;
+                $items = $modulesModel->getItems();
+                foreach ($items as $item) {
+                    if ((new Registry($item->params))->get('store_group', self::GROUP_DEFAULT) == self::GROUP_POSITION) {
+                        $canDeletePosition = false;
+                        break;
+                    }
                 }
-            }
-            if ($canDeletePosition) {
-                $groupKey = '%::' . $module->position;
-                $query->bind(':group_key', $groupKey);
-                $db->setQuery($query)->execute();
+                if ($canDeletePosition) {
+                    $groupKey = '%::' . str_replace(
+                            ['!', '%', '_'],
+                            ['!!', '!%', '!_'],
+                            $module->position
+                        );
+                    $query->bind(':group_key', $groupKey);
+                    $db->setQuery($query)->execute();
+                }
             }
         }
         // delete by module id
