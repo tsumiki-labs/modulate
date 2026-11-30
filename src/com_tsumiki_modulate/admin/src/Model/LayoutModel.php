@@ -121,6 +121,51 @@ class LayoutModel extends AdminModel implements CurrentUserInterface
     }
 
     /**
+     * Get handlers by handlerid and menuid.
+     *
+     * @param int $handlerId
+     * @param int $menuId
+     *
+     * @return array|\Tsumiki\Component\Modulate\Administrator\Model\LayoutModel[]
+     * @throws \Exception
+     */
+    protected function getSaveHandlers(int $handlerId, int $menuId): array
+    {
+        $modulesModel = Factory::getApplication()->bootComponent('com_modules')->getMVCFactory()->createModel('Modules', 'Administrator', ['ignore_request' => true]);
+        $modulesModel->setState('list.select', ['a.id', 'a.params', 'a.position', 'a.module']);
+        $modulesModel->setState('filter.menuitem', $menuId);
+        $modulesModel->setState('filter.state', 1);
+        $modulesModel->setState('filter.module', 'mod_tsumiki_modulate');
+        $modulesModel->setState('list.limit', 0);
+        $modulesModel->setState('list.start', 0);
+        $modulesModel->setState('list.ordering', 'a.ordering');
+        $handlerModels = [];
+        $validPoisition = null;
+        $positions = [];
+        foreach ($modulesModel->getItems() ?: [] as $module) {
+            $moduleId = $module->id;
+            $handler = $this->withModule($module, $menuId);
+            if ($module->id == $handlerId) {
+                $validPoisition = $handler->isShowAll() ? true : $moduleId;
+            }
+            if ($handler->isApplicable() && !isset($positions[$module->position])) {
+                $positions[$module->position] = true;
+                $handlerModels[$moduleId] = $handler;
+            }
+        }
+        // Check accessible handler module.
+        if (!$validPoisition) {
+            throw new \Exception(Text::_('JGLOBAL_AUTH_ACCESS_DENIED'), 500);
+        }
+
+        if ($validPoisition !== true) {
+            $handlerModels = [$validPoisition => $handlerModels[$validPoisition]];
+        }
+
+        return $handlerModels;
+    }
+
+    /**
      * Load item by group key
      *
      * @param string $groupKey
@@ -172,6 +217,30 @@ class LayoutModel extends AdminModel implements CurrentUserInterface
         }
 
         return $result;
+    }
+
+    /**
+     * Reset layout
+     *
+     * @param          $menuId
+     *
+     * @throws \Exception
+     */
+    protected function resetLayout()
+    {
+        $this->module || throw new \Exception('Module is not attached');
+        if (($item = $this->loadItem($this->groupKey)) && $item->id) {
+            $dispatcher = $this->getDispatcher();
+            $dispatcher->dispatch($this->event_before_delete, new BeforeDeleteEvent($this->event_before_delete, [
+                'context' => 'com_tsumiki_modulate.layout',
+                'subject' => $item,
+            ]));
+            $item->delete();
+            $dispatcher->dispatch($this->event_after_delete, new AfterDeleteEvent($this->event_after_delete, [
+                'context' => 'com_tsumiki_modulate.layout',
+                'subject' => $item,
+            ]));
+        }
     }
 
     /**
@@ -557,6 +626,21 @@ class LayoutModel extends AdminModel implements CurrentUserInterface
     }
 
     /**
+     * reset layout
+     *
+     * @param $handlerId
+     * @param $menuitem
+     *
+     * @throws \Exception
+     */
+    public function resetLayouts(int $handlerId, int $menuId)
+    {
+        foreach ($this->getSaveHandlers($handlerId, $menuId) as $handler) {
+            $handler->resetLayout();
+        }
+    }
+
+    /**
      * Save posted data
      *
      * @param $handlerId
@@ -569,38 +653,7 @@ class LayoutModel extends AdminModel implements CurrentUserInterface
      */
     public function saveLayouts(int $handlerId, int $menuId, array $ordering, array $visibled, array $disabled)
     {
-        $modulesModel = Factory::getApplication()->bootComponent('com_modules')->getMVCFactory()->createModel('Modules', 'Administrator', ['ignore_request' => true]);
-        $modulesModel->setState('list.select', ['a.id', 'a.params', 'a.position', 'a.module']);
-        $modulesModel->setState('filter.menuitem', $menuId);
-        $modulesModel->setState('filter.state', 1);
-        $modulesModel->setState('filter.module', 'mod_tsumiki_modulate');
-        $modulesModel->setState('list.limit', 0);
-        $modulesModel->setState('list.start', 0);
-        $modulesModel->setState('list.ordering', 'a.ordering');
-        $handlerModels = [];
-        $validPoisition = null;
-        $positions = [];
-        foreach ($modulesModel->getItems() ?: [] as $module) {
-            $moduleId = $module->id;
-            $handler = $this->withModule($module, $menuId);
-            if ($module->id == $handlerId) {
-                $validPoisition = $handler->isShowAll() ? true : $moduleId;
-            }
-            if ($handler->isApplicable() && !isset($positions[$module->position])) {
-                $positions[$module->position] = true;
-                $handlerModels[$moduleId] = $handler;
-            }
-        }
-        // Check accessible handler module.
-        if (!$validPoisition) {
-            throw new \Exception(Text::_('JGLOBAL_AUTH_ACCESS_DENIED'), 500);
-        }
-
-        if ($validPoisition !== true) {
-            $handlerModels = [$validPoisition => $handlerModels[$validPoisition]];
-        }
-
-        foreach ($handlerModels as $handler) {
+        foreach ($this->getSaveHandlers($handlerId, $menuId) as $handler) {
             $handler->saveLayout($menuId, $ordering, $visibled, $disabled);
         }
     }
