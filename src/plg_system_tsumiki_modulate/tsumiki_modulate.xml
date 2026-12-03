@@ -6,7 +6,7 @@
     <copyright>(C)2026 Tsumiki. labs</copyright>
     <authorUrl>https://github.com/tsumiki-labs</authorUrl>
     <authorEmail>iam.tsumiki.labs@gmail.com</authorEmail>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <license>GNU General Public License version 2 or later</license>
     <description>PLG_SYSTEM_TSUMIKI_MODULATE_XML_DESCRIPTION</description>
     <namespace path="src">Tsumiki\Plugin\System\Modulate</namespace>

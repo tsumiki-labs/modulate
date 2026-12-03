@@ -108,8 +108,11 @@ class Modulate extends CMSPlugin implements SubscriberInterface
         if (($module->module !== 'mod_tsumiki_modulate') && $model->getLayoutHandler($module->position)?->isEditing()) {
             $params = new Registry($module->params);
             $allowOrdering = $params->get('allow_ordering', LayoutModel::ORDERING_DEFAULT);
-            $allowState = $params->get('allow_state', LayoutModel::STATE_DEFAULT);
-            $state = $params->get('apply_state');
+            if ($allowState = $params->get('allow_state', LayoutModel::STATE_DEFAULT)) {
+                $state = $params->get('apply_state');
+            } else {
+                $state = 1;
+            }
             ob_start();
             require ModuleHelper::getLayoutPath('mod_tsumiki_modulate', 'module');
             $module->content = ob_get_clean();;
