@@ -1,14 +1,14 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "mod_tsumiki_modulate",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Tsumiki. MODulate assets",
   "license": "GPL-2.0-or-later",
   "assets": [
     {
       "name": "mod_tsumiki_modulate.layout",
       "type": "preset",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dependencies": [
         "mod_tsumiki_modulate.layout#script",
         "dragula#style",
@@ -20,7 +20,7 @@
       "name": "mod_tsumiki_modulate.layout",
       "type": "script",
       "uri": "mod_tsumiki_modulate/layout.min.js",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dependencies": [
         "dragula",
         "core"
@@ -30,7 +30,7 @@
       "name": "mod_tsumiki_modulate",
       "type": "style",
       "uri": "mod_tsumiki_modulate/style.min.css",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dependencies": [
         "fontawesome"
       ]

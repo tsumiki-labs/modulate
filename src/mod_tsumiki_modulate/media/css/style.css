@@ -120,7 +120,6 @@ body:has(#tsumiki-modulate-visiblity.off) [data-tsumiki-modulate].state-disable 
   padding: 5px;
 }
 .tsumiki-modulate-state .controls {
-  background: red !important;
   width: 58px !important;
 }
 .tsumiki-modulate-state fieldset {
